@@ -34,9 +34,21 @@ if not lspconfig_status_ok then
 	return
 end
 
-local opts = {}
+local function load_local_config_if_exists(server)
+  local local_config_path = lspconfig.util.path.join(vim.loop.cwd(), ".vim", server .. ".settings")
+  local opts = {}
+  if lspconfig.util.path.exists(local_config_path) and lspconfig.util.path.is_file(local_config_path) then
+    print("Found local config: ", local_config_path)
+    local content = loadfile(local_config_path, "t")()
+    print("Content = " .. vim.inspect(content))
+    opts = vim.tbl_deep_extend("force", content, opts)
+  end
+  return opts
+end
+
 
 for _, server in pairs(servers) do
+  local opts = {}
 	opts = {
 		on_attach = require("user.lsp.handlers").on_attach,
 		capabilities = require("user.lsp.handlers").capabilities,
@@ -48,6 +60,6 @@ for _, server in pairs(servers) do
 	if require_ok then
 		opts = vim.tbl_deep_extend("force", conf_opts, opts)
 	end
-
+  opts = vim.tbl_deep_extend("force", load_local_config_if_exists(server), opts)
 	lspconfig[server].setup(opts)
 end
