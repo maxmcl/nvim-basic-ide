@@ -38,6 +38,12 @@ function M.config()
     return ""
   end
 
+  local grapple = function()
+    local grapple = require "grapple"
+    local key = grapple.key()
+    return "  [" .. key .. "]"
+  end
+
   require("lualine").setup {
     options = {
       -- component_separators = { left = "", right = "" },
@@ -56,8 +62,12 @@ function M.config()
       -- lualine_z = { "progress" },
       lualine_a = { "mode" },
       lualine_b = { "branch" },
-      lualine_c = { diff },
-      lualine_x = { "diagnostics", copilot },
+      lualine_c = { diff, grapple },
+      lualine_d = {
+            {
+            }
+      },
+      lualine_x = { "diagnostics"}, -- copilot },
       lualine_y = { "filetype" },
       lualine_z = { "progress" },
     },
