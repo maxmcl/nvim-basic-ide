@@ -17,6 +17,7 @@ function M.config()
       },
       -- null_ls.builtins.diagnostics.eslint,
       null_ls.builtins.completion.spell,
+      formatting.black,
     },
   }
 end
