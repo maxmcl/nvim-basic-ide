@@ -23,7 +23,7 @@ M.on_attach = function(client, bufnr)
   lsp_keymaps(bufnr)
 
   if client.supports_method "textDocument/inlayHint" then
-    vim.lsp.inlay_hint.enable(bufnr, true)
+    vim.lsp.inlay_hint.enable(true, { bufnr })
   end
 end
 
@@ -35,7 +35,7 @@ end
 
 M.toggle_inlay_hints = function()
   local bufnr = vim.api.nvim_get_current_buf()
-  vim.lsp.inlay_hint.enable(bufnr, not vim.lsp.inlay_hint.is_enabled(bufnr))
+  vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr })
 end
 
 function M.config()
@@ -62,22 +62,21 @@ function M.config()
     },
   }
 
-  local lspconfig = require "lspconfig"
+  -- local lspconfig = require "lspconfig"
   local icons = require "user.icons"
 
   local servers = {
     "lua_ls",
     "cssls",
     "html",
-    "tsserver",
     "eslint",
-    "tsserver",
+    "ts_ls",
     "pyright",
     "bashls",
     "jsonls",
     "yamlls",
     "clangd",
-    "rust_analyzer"
+    "rust_analyzer",
   }
 
   local default_diagnostic_config = {
@@ -114,10 +113,15 @@ function M.config()
   vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.with(vim.lsp.handlers.signature_help, { border = "rounded" })
   require("lspconfig.ui.windows").default_options.border = "rounded"
 
+  local function is_file(path)
+    local stat = vim.uv.fs_stat(path)
+    return stat and stat.type == "file" or false
+  end
+
   local function load_local_config_if_exists(server)
-    local local_config_path = lspconfig.util.path.join(vim.loop.cwd(), ".vim", server .. ".settings")
+    local local_config_path = vim.fs.joinpath(vim.uv.cwd(), ".vim", server .. ".settings")
     local opts = {}
-    if lspconfig.util.path.exists(local_config_path) and lspconfig.util.path.is_file(local_config_path) then
+    if is_file(local_config_path) then
       print("Found local config: ", local_config_path)
       local content = loadfile(local_config_path, "t")()
       print("Content = " .. vim.inspect(content))
@@ -142,7 +146,8 @@ function M.config()
     end
 
     opts = vim.tbl_deep_extend("force", load_local_config_if_exists(server), opts)
-    lspconfig[server].setup(opts)
+    vim.lsp.config(server, opts)
+    vim.lsp.enable(server)
   end
 end
 
