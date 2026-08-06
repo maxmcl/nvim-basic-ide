@@ -12,11 +12,12 @@ function M.config()
     "cssls",
     "html",
     "ts_ls",
-    "pyright",
+    "basedpyright",
     "bashls",
     "jsonls",
     "clangd",
     "rust_analyzer",
+    "vue_ls",
   }
 
   require("mason").setup {
